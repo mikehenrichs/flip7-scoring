@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a363b">
+<title>Flip 7 Score Tracker</title>
+<style>
+  :root {
+    --bg1: #0a3b40;
+    --bg2: #062529;
+    --panel: #10474d;
+    --panel2: #0c3a40;
+    --gold: #e9bb46;
+    --gold-deep: #c79730;
+    --gold-soft: rgba(233,187,70,0.28);
+    --red: #cf3b2e;
+    --red-deep: #a52f25;
+    --cream: #f3ead5;
+    --cream2: #fbf5e6;
+    --ink: #24201a;
+    --muted: #9fc2c0;
+    --teal-accent: #2bb0a8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(43,176,168,0.12), transparent 55%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    color: var(--cream);
+    min-height: 100vh;
+    padding: 16px 14px 40px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ---- Logo header ---- */
+  .logo-banner {
+    background: var(--cream2);
+    border: 2px solid var(--gold-deep);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 2px rgba(207,59,46,0.35), 0 6px 16px rgba(0,0,0,0.3);
+    padding: 10px 18px 12px;
+    text-align: center;
+    margin: 2px 0 6px;
+  }
+  .logo {
+    font-weight: 900;
+    font-size: 2.5rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    -webkit-text-stroke: 2.4px var(--red-deep);
+    paint-order: stroke fill;
+    text-shadow: 2px 2px 0 rgba(165,47,37,0.25);
+    line-height: 1;
+  }
+  .logo .seven { font-size: 3rem; margin-left: 3px; vertical-align: -3px; }
+  .subtitle {
+    text-align: center; color: var(--muted); font-size: 0.78rem;
+    letter-spacing: 2px; text-transform: uppercase; margin: 0 0 18px; font-weight: 700;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 2px solid var(--gold-deep);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px rgba(243,234,213,0.12), 0 6px 16px rgba(0,0,0,0.28);
+    padding: 16px; margin-bottom: 16px;
+  }
+  .panel h2 {
+    margin: 0 0 13px; font-size: 1rem; color: var(--gold);
+    letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;
+    padding-bottom: 8px; border-bottom: 1px solid var(--gold-soft);
+  }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 13px; border-radius: 10px; border: 1.5px solid var(--gold-deep);
+    background: var(--cream2); color: var(--ink); font-size: 1rem; outline: none; font-weight: 600;
+  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+
+  button {
+    border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+    padding: 13px 16px; cursor: pointer; color: #fff;
+    transition: transform 0.05s ease, opacity 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:active { transform: none; }
+  .btn-primary { background: linear-gradient(135deg, #f0c659, #e0a534); color: var(--ink); width: 100%; }
+  .btn-accent  { background: linear-gradient(135deg, #d8463a, #b5302a); color: var(--cream2); width: 100%; letter-spacing: 1px; text-transform: uppercase; }
+  .btn-ghost   { background: var(--panel2); border: 1.5px solid var(--gold-deep); color: var(--cream); }
+  .btn-danger  { background: linear-gradient(135deg, #d8463a, #a52f25); color: #fff; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row > button { flex: 1; }
+  .add-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .add-row input { flex: 1; }
+  .add-row button { width: auto; padding: 13px 18px; background: linear-gradient(135deg, #f0c659, #e0a534); color: var(--ink); }
+
+  .player-chip {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--cream); color: var(--ink); border: 1.5px solid var(--gold-deep);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 8px;
+  }
+  .player-chip .name { font-weight: 700; }
+  .player-chip .remove {
+    background: none; border: none; color: var(--red); font-size: 1.3rem;
+    padding: 0 4px; width: auto; line-height: 1; font-weight: 800;
+  }
+  .hint { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
+
+  .round-badge { text-align: center; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase; }
+  .round-badge b { color: var(--gold); }
+
+  /* ---- Scoreboard (cream cards) ---- */
+  .score-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--cream); color: var(--ink);
+    border: 1.5px solid var(--gold-deep); border-radius: 11px;
+    padding: 12px 14px; margin-bottom: 9px;
+  }
+  .score-row.leader {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #fbf5e6, #f6e6b8);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .rank { font-size: 0.85rem; font-weight: 800; color: #b09a6a; width: 22px; text-align: center; flex-shrink: 0; }
+  .score-row.leader .rank { color: var(--gold-deep); }
+  .sr-name { flex: 1; font-weight: 700; font-size: 1.02rem; }
+  .sr-total { font-size: 1.4rem; font-weight: 900; color: var(--red); }
+  .sr-total small { font-size: 0.68rem; color: #9a8e76; font-weight: 600; }
+  .crown { margin-left: 4px; }
+
+  /* ---- Round entry ---- */
+  .entry-row { margin-bottom: 16px; padding-bottom: 15px; border-bottom: 1px solid var(--gold-soft); }
+  .entry-row:last-child { border-bottom: none; margin-bottom: 4px; padding-bottom: 0; }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .entry-head .nm { font-weight: 800; font-size: 1.05rem; color: var(--cream2); }
+  .entry-head .cur { font-size: 0.78rem; color: var(--muted); }
+
+  .num-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 10px; }
+  .num-chip {
+    background: var(--cream); color: var(--c, #555);
+    border: 1.5px solid var(--gold-deep); border-radius: 9px;
+    padding: 0; height: 44px; font-size: 1.1rem; font-weight: 900;
+  }
+  .num-chip.active {
+    background: var(--c); color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    border-color: var(--cream);
+    box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--c), 0 4px 9px rgba(0,0,0,0.35);
+    transform: translateY(-1px);
+  }
+
+  .opt-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .opt-chip {
+    border-radius: 9px; padding: 9px 13px; font-size: 0.85rem; font-weight: 800; border: 1.5px solid transparent;
+  }
+  /* gold modifier + x2 cards */
+  .opt-chip.mod, .opt-chip.x2 {
+    background: linear-gradient(135deg, #edc35a, #e2a838);
+    color: var(--red-deep); border-color: #b98a25; opacity: 0.55;
+  }
+  .opt-chip.mod { font-size: 0.82rem; padding: 9px 11px; }
+  .opt-chip.mod.active, .opt-chip.x2.active {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px #e2a838, 0 4px 9px rgba(0,0,0,0.3);
+  }
+  /* flip 7 bonus badge (shown next to the round total) */
+  .f7-badge {
+    display: inline-block; background: var(--teal-accent); color: #06262a;
+    font-size: 0.66rem; font-weight: 800; padding: 3px 9px; border-radius: 20px;
+    margin-right: 8px; letter-spacing: 0.5px; text-transform: none; vertical-align: 2px;
+    box-shadow: 0 0 0 1.5px var(--cream);
+  }
+  .f7-badge[hidden] { display: none; }
+
+  .entry-foot { display: flex; align-items: center; gap: 12px; }
+  .bust-btn { width: auto; padding: 11px 16px; font-size: 0.85rem; background: var(--panel2); border: 1.5px solid var(--gold-deep); color: var(--muted); }
+  .bust-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+  .round-score { margin-left: auto; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .round-score b { color: var(--gold); font-size: 1.55rem; margin-left: 6px; }
+  .entry-row.is-busted .num-grid, .entry-row.is-busted .opt-row { opacity: 0.4; }
+  .entry-row.is-busted .round-score b { color: var(--red); }
+  .entry-row.max-reached .num-chip:not(.active) { opacity: 0.32; }
+
+  /* ---- Winner ---- */
+  .winner-banner {
+    text-align: center; padding: 26px 18px;
+    background: linear-gradient(135deg, #f0c659, #d8463a);
+    border: 2px solid var(--gold); border-radius: 14px; margin-bottom: 16px; color: #2a1410;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3), 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .winner-banner .ww { font-size: 0.85rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+  .winner-banner .wn { font-size: 1.9rem; font-weight: 900; margin: 6px 0; }
+  .winner-banner .ws { font-size: 1rem; font-weight: 800; }
+
+  .footer-actions { margin-top: 4px; }
+  .hidden { display: none !important; }
+  table.hist { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.82rem; }
+  table.hist th, table.hist td { padding: 7px 6px; text-align: center; border-bottom: 1px solid var(--gold-soft); }
+  table.hist th { color: var(--gold); font-weight: 800; }
+  table.hist td { color: var(--cream); }
+  table.hist td.busted { color: var(--red); font-weight: 700; }
+  table.hist .rh { color: var(--muted); }
+
+  /* ---- Tournament standings ---- */
+  .tstand-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--cream); color: var(--ink);
+    border: 1.5px solid var(--gold-deep); border-radius: 10px;
+    padding: 9px 13px; margin-bottom: 7px;
+  }
+  .tstand-row.lead {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #fbf5e6, #f6e6b8);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .ts-name { flex: 1; font-weight: 700; }
+  .ts-wins { font-size: 0.95rem; letter-spacing: 1px; min-width: 28px; text-align: right; }
+  .ts-pts { font-weight: 800; color: var(--red); font-size: 0.85rem; min-width: 64px; text-align: right; }
+  table.tgames td.gwin { color: var(--gold-deep); font-weight: 800; }
+  .tsub { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+  <div class="logo-banner"><span class="logo">FLIP<span class="seven">7</span></span></div>
+  <p class="subtitle">Score tracker · race to 200</p>
+
+  <!-- ================= SETUP SCREEN ================= -->
+  <div id="setupScreen">
+    <div class="panel">
+      <h2>Players</h2>
+      <div class="add-row">
+        <input type="text" id="playerNameInput" placeholder="Add a player…" maxlength="20" autocomplete="off">
+        <button id="addPlayerBtn">Add</button>
+      </div>
+      <div id="playerList"></div>
+      <p class="hint" id="setupHint">Add at least 2 players to start.</p>
+    </div>
+    <div class="panel">
+      <h2>Target score</h2>
+      <input type="number" id="targetInput" value="200" min="50" step="10">
+      <p class="hint">Standard Flip 7 ends the round once a player reaches this total.</p>
+    </div>
+    <button class="btn-primary" id="startBtn">Start Game</button>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="gameScreen" class="hidden">
+    <div id="winnerArea"></div>
+    <div id="postGame" class="hidden">
+      <button class="btn-primary" id="newGameBtn">▶ New Game · keep players</button>
+      <div style="height:16px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="round-badge" id="roundBadge">Game <b>1</b> · Round <b>1</b> · target <b>200</b></div>
+      <h2>Scoreboard</h2>
+      <div id="scoreboard"></div>
+    </div>
+
+    <div class="panel" id="roundPanel">
+      <h2>Round <span id="roundNum2">1</span></h2>
+      <div id="roundEntries"></div>
+      <button class="btn-accent" id="submitRoundBtn">Submit Round</button>
+    </div>
+
+    <div class="panel footer-actions">
+      <div class="btn-row">
+        <button class="btn-ghost" id="undoBtn">↶ Undo round</button>
+        <button class="btn-ghost" id="historyBtn">Round history</button>
+      </div>
+      <div id="historyArea" class="hidden"></div>
+      <div style="height:10px"></div>
+      <button class="btn-ghost" id="tournamentBtn" style="width:100%">🏆 Tournament standings</button>
+      <div id="tournamentArea" class="hidden"></div>
+      <div style="height:10px"></div>
+      <button class="btn-danger" id="resetBtn" style="width:100%">End tournament / Reset</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  const STORAGE_KEY = "flip7_tracker_state_v1";
+  const MODS = [2, 4, 6, 8, 10];
+  // Colors taken from the actual Flip 7 number cards
+  const NUMCOLORS = {
+    0:"#d83a5e", 1:"#9a8c7a", 2:"#a8b22f", 3:"#d63a4e", 4:"#3fb0d4",
+    5:"#5aa85a", 6:"#b23a92", 7:"#df7350", 8:"#6fae3a", 9:"#ef8a36",
+    10:"#d4392f", 11:"#5b86cf", 12:"#8a7560"
+  };
+
+  let state = {
+    started: false,
+    players: [],
+    target: 200,
+    round: 1,
+    history: [],
+    finished: false,
+    games: []           // completed games: [{ scores:{pid:total}, winners:[pid], topScore, endedAt }]
+  };
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state = Object.assign(state, parsed);
+      }
+    } catch (e) {}
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function totalFor(playerId) {
+    return state.history.reduce((sum, r) => {
+      const e = r[playerId];
+      return sum + (e && !e.busted ? e.points : 0);
+    }, 0);
+  }
+  function rankedPlayers() {
+    return state.players
+      .map(p => ({ ...p, total: totalFor(p.id) }))
+      .sort((a, b) => b.total - a.total);
+  }
+
+  // ================= SETUP =================
+  function renderSetup() {
+    const list = $("playerList");
+    list.innerHTML = state.players.map(p => `
+      <div class="player-chip">
+        <span class="name">${esc(p.name)}</span>
+        <button class="remove" data-id="${p.id}" aria-label="Remove">×</button>
+      </div>`).join("");
+    list.querySelectorAll(".remove").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.players = state.players.filter(p => p.id !== btn.dataset.id);
+        save(); renderSetup();
+      });
+    });
+    $("setupHint").textContent = state.players.length < 2
+      ? "Add at least 2 players to start."
+      : `${state.players.length} players ready.`;
+    $("startBtn").disabled = state.players.length < 2;
+    $("startBtn").style.opacity = state.players.length < 2 ? "0.5" : "1";
+  }
+  function addPlayer() {
+    const input = $("playerNameInput");
+    const name = input.value.trim();
+    if (!name) return;
+    state.players.push({ id: "p" + Date.now() + Math.floor(Math.random()*1000), name });
+    input.value = ""; input.focus();
+    save(); renderSetup();
+  }
+
+  // ================= GAME =================
+  function render() {
+    if (!state.started) {
+      $("setupScreen").classList.remove("hidden");
+      $("gameScreen").classList.add("hidden");
+      renderSetup();
+      return;
+    }
+    $("setupScreen").classList.add("hidden");
+    $("gameScreen").classList.remove("hidden");
+    $("roundBadge").innerHTML = state.finished
+      ? `Game <b>${state.games.length}</b> · final · target <b>${state.target}</b>`
+      : `Game <b>${state.games.length + 1}</b> · Round <b>${state.round}</b> · target <b>${state.target}</b>`;
+    $("roundNum2").textContent = state.round;
+    $("postGame").classList.toggle("hidden", !state.finished);
+    renderScoreboard();
+    renderWinner();
+    renderRoundEntry();
+    renderHistory();
+    renderTournament();
+  }
+
+  function renderScoreboard() {
+    const ranked = rankedPlayers();
+    const top = ranked.length ? ranked[0].total : 0;
+    $("scoreboard").innerHTML = ranked.map((p, i) => {
+      const isLeader = p.total === top && top > 0;
+      return `
+        <div class="score-row ${isLeader ? "leader" : ""}">
+          <div class="rank">${i + 1}</div>
+          <div class="sr-name">${esc(p.name)}${isLeader ? '<span class="crown">👑</span>' : ''}</div>
+          <div class="sr-total">${p.total}<small> / ${state.target}</small></div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderWinner() {
+    const area = $("winnerArea");
+    if (!state.finished) { area.innerHTML = ""; return; }
+    const ranked = rankedPlayers();
+    const top = ranked[0].total;
+    const winners = ranked.filter(p => p.total === top);
+    const names = winners.map(w => esc(w.name)).join(" & ");
+    area.innerHTML = `
+      <div class="winner-banner">
+        <div class="ww">🎉 Game ${state.games.length} ${winners.length > 1 ? "winners" : "winner"} 🎉</div>
+        <div class="wn">${names}</div>
+        <div class="ws">${top} points</div>
+      </div>`;
+    $("roundPanel").classList.add("hidden");
+  }
+
+  function renderRoundEntry() {
+    if (state.finished) { $("roundPanel").classList.add("hidden"); return; }
+    $("roundPanel").classList.remove("hidden");
+    const wrap = $("roundEntries");
+
+    wrap.innerHTML = state.players.map(p => {
+      let nums = "";
+      for (let n = 0; n <= 12; n++)
+        nums += `<button class="num-chip" data-n="${n}" style="--c:${NUMCOLORS[n]}">${n}</button>`;
+      const mods = MODS.map(m => `<button class="opt-chip mod" data-mod="${m}">+${m}</button>`).join("");
+      return `
+      <div class="entry-row" data-pid="${p.id}">
+        <div class="entry-head">
+          <span class="nm">${esc(p.name)}</span>
+        </div>
+        <div class="num-grid">${nums}</div>
+        <div class="opt-row">
+          <button class="opt-chip x2" data-opt="x2">×2</button>
+          ${mods}
+        </div>
+        <div class="entry-foot">
+          <button class="bust-btn" data-pid="${p.id}">Bust</button>
+          <div class="round-score"><span class="f7-badge" hidden>Flip 7! +15</span>Round<b>0</b></div>
+        </div>
+      </div>`;
+    }).join("");
+
+    function recompute(row) {
+      const busted = row.querySelector(".bust-btn").classList.contains("active");
+      const nums = [...row.querySelectorAll(".num-chip.active")].map(b => +b.dataset.n);
+      const uniqueCount = new Set(nums).size;
+      const x2 = row.querySelector('[data-opt="x2"]').classList.contains("active");
+      const flip7 = uniqueCount >= 7;
+      const badge = row.querySelector(".f7-badge");
+      if (badge) badge.hidden = !flip7;
+      const mods = [...row.querySelectorAll(".opt-chip.mod.active")].map(b => +b.dataset.mod);
+      const numSum = nums.reduce((a, b) => a + b, 0);
+      const modSum = mods.reduce((a, b) => a + b, 0);
+      const total = busted ? 0 : (numSum * (x2 ? 2 : 1)) + modSum + (flip7 ? 15 : 0);
+      row.querySelector(".round-score b").textContent = total;
+      row.classList.toggle("is-busted", busted);
+      row.classList.toggle("max-reached", uniqueCount >= 7);
+      updateSubmitState();
+      return total;
+    }
+
+    function updateSubmitState() {
+      // a round is submittable only when every player has busted or picked >=1 number
+      const rows = [...wrap.querySelectorAll(".entry-row")];
+      const ok = rows.length > 0 && rows.every(r =>
+        r.querySelector(".bust-btn").classList.contains("active") ||
+        r.querySelectorAll(".num-chip.active").length >= 1);
+      $("submitRoundBtn").disabled = !ok;
+    }
+
+    wrap.querySelectorAll(".entry-row").forEach(row => {
+      row.querySelectorAll(".num-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          // a player can hold at most 7 number cards; allow turning off, block the 8th on
+          const activeCount = row.querySelectorAll(".num-chip.active").length;
+          if (!chip.classList.contains("active") && activeCount >= 7) return;
+          const bust = row.querySelector(".bust-btn");
+          if (bust.classList.contains("active")) { bust.classList.remove("active"); bust.textContent = "Bust"; }
+          chip.classList.toggle("active");
+          recompute(row);
+        });
+      });
+      row.querySelectorAll(".opt-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const bust = row.querySelector(".bust-btn");
+          if (bust.classList.contains("active")) { bust.classList.remove("active"); bust.textContent = "Bust"; }
+          chip.classList.toggle("active");
+          recompute(row);
+        });
+      });
+      const bustBtn = row.querySelector(".bust-btn");
+      bustBtn.addEventListener("click", () => {
+        const active = bustBtn.classList.toggle("active");
+        bustBtn.textContent = active ? "Busted (0)" : "Bust";
+        recompute(row);
+      });
+      recompute(row);
+    });
+  }
+
+  function submitRound() {
+    const rows = [...document.querySelectorAll("#roundEntries .entry-row")];
+    const valid = rows.length > 0 && rows.every(r =>
+      r.querySelector(".bust-btn").classList.contains("active") ||
+      r.querySelectorAll(".num-chip.active").length >= 1);
+    if (!valid) return;
+    const roundResult = {};
+    document.querySelectorAll("#roundEntries .entry-row").forEach(row => {
+      const pid = row.dataset.pid;
+      const busted = row.querySelector(".bust-btn").classList.contains("active");
+      const points = parseInt(row.querySelector(".round-score b").textContent, 10) || 0;
+      roundResult[pid] = { points: busted ? 0 : points, busted };
+    });
+    state.history.push(roundResult);
+
+    const ranked = rankedPlayers();
+    if (ranked.length && ranked[0].total >= state.target) {
+      state.finished = true;
+      const top = ranked[0].total;
+      state.games.push({
+        scores: Object.fromEntries(ranked.map(p => [p.id, p.total])),
+        winners: ranked.filter(p => p.total === top).map(p => p.id),
+        topScore: top,
+        endedAt: Date.now()
+      });
+    } else {
+      state.round += 1;
+    }
+
+    save(); render();
+    if (state.finished) $("tournamentArea").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function undoRound() {
+    if (state.history.length === 0) return;
+    if (!confirm("Undo the last submitted round?")) return;
+    if (state.finished) state.games.pop(); // remove the game this round had just completed
+    state.history.pop();
+    state.finished = false;
+    state.round = state.history.length + 1;
+    save(); render();
+  }
+
+  function newGame() {
+    state.round = 1;
+    state.history = [];
+    state.finished = false;
+    save(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderTournament() {
+    const area = $("tournamentArea");
+    const games = state.games;
+    if (games.length === 0) {
+      area.innerHTML = '<p class="hint" style="text-align:center">No completed games yet.</p>';
+      return;
+    }
+    const stats = state.players.map(p => {
+      let wins = 0, pts = 0;
+      games.forEach(g => {
+        if (g.winners.includes(p.id)) wins++;
+        pts += (g.scores[p.id] || 0);
+      });
+      return { id: p.id, name: p.name, wins, pts };
+    }).sort((a, b) => b.wins - a.wins || b.pts - a.pts);
+    const maxWins = stats[0].wins;
+
+    const standings = stats.map(s => {
+      const trophies = s.wins === 0 ? "—" : (s.wins <= 4 ? "🏆".repeat(s.wins) : "🏆 ×" + s.wins);
+      return `
+        <div class="tstand-row ${s.wins === maxWins && maxWins > 0 ? "lead" : ""}">
+          <span class="ts-name">${esc(s.name)}</span>
+          <span class="ts-wins">${trophies}</span>
+          <span class="ts-pts">${s.pts} pts</span>
+        </div>`;
+    }).join("");
+
+    const head = "<tr><th class='rh'>Game</th>" +
+      state.players.map(p => `<th>${esc(p.name)}</th>`).join("") + "</tr>";
+    const rows = games.map((g, i) =>
+      "<tr><td class='rh'>" + (i + 1) + "</td>" +
+      state.players.map(p => {
+        const sc = g.scores[p.id];
+        if (sc == null) return "<td>–</td>";
+        const win = g.winners.includes(p.id);
+        return `<td class="${win ? "gwin" : ""}">${win ? "🏆 " : ""}${sc}</td>`;
+      }).join("") + "</tr>"
+    ).join("");
+
+    area.innerHTML =
+      `<p class="tsub">Standings · ${games.length} game${games.length > 1 ? "s" : ""}</p>` +
+      standings +
+      `<p class="tsub">Per-game end scores</p>` +
+      `<table class="hist tgames">${head}${rows}</table>`;
+  }
+
+  function renderHistory() {
+    const area = $("historyArea");
+    if (state.history.length === 0) {
+      area.innerHTML = '<p class="hint" style="text-align:center">No rounds yet.</p>';
+      return;
+    }
+    let head = "<tr><th class='rh'>R</th>" +
+      state.players.map(p => `<th>${esc(p.name)}</th>`).join("") + "</tr>";
+    let body = state.history.map((r, i) =>
+      "<tr><td class='rh'>" + (i + 1) + "</td>" +
+      state.players.map(p => {
+        const e = r[p.id];
+        if (!e) return "<td>–</td>";
+        if (e.busted) return "<td class='busted'>bust</td>";
+        return `<td>${e.points}</td>`;
+      }).join("") + "</tr>"
+    ).join("");
+    let totals = "<tr><td class='rh'><b>Σ</b></td>" +
+      state.players.map(p => `<td><b>${totalFor(p.id)}</b></td>`).join("") + "</tr>";
+    area.innerHTML = `<table class="hist">${head}${body}${totals}</table>`;
+  }
+
+  function startGame() {
+    if (state.players.length < 2) return;
+    state.target = Math.max(10, parseInt($("targetInput").value, 10) || 200);
+    state.started = true;
+    state.round = 1;
+    state.history = [];
+    state.finished = false;
+    save(); render();
+  }
+  function resetGame() {
+    if (!confirm("End the tournament and clear all players, games, and scores?")) return;
+    state = { started: false, players: [], target: 200, round: 1, history: [], finished: false, games: [] };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    $("targetInput").value = 200;
+    render();
+  }
+
+  $("addPlayerBtn").addEventListener("click", addPlayer);
+  $("playerNameInput").addEventListener("keydown", e => { if (e.key === "Enter") addPlayer(); });
+  $("startBtn").addEventListener("click", startGame);
+  $("submitRoundBtn").addEventListener("click", submitRound);
+  $("undoBtn").addEventListener("click", undoRound);
+  $("resetBtn").addEventListener("click", resetGame);
+  $("newGameBtn").addEventListener("click", newGame);
+  $("historyBtn").addEventListener("click", () => {
+    $("historyArea").classList.toggle("hidden");
+    renderHistory();
+  });
+  $("tournamentBtn").addEventListener("click", () => {
+    $("tournamentArea").classList.toggle("hidden");
+    renderTournament();
+  });
+
+  load();
+  if (state.started) $("targetInput").value = state.target;
+  render();
+})();
+</script>
+</body>
+</html>
